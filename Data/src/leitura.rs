@@ -44,6 +44,7 @@ pub fn amostra() -> Amostra {
             .iter()
             .filter_map(|n| numero(format!("/sys/devices/system/cpu/cpufreq/{n}/scaling_cur_freq")))
             .collect(),
+        sensores_cpu: sensores_cpu(),
         modelo_cpu,
         nucleos_fisicos,
         soquetes,
@@ -66,6 +67,25 @@ pub fn amostra() -> Amostra {
             })
             .collect(),
     }
+}
+
+/// Sensores dos chips de CPU: Intel, AMD e ARM.
+fn sensores_cpu() -> Vec<SensorBruto> {
+    let mut v = Vec::new();
+    for h in nomes("/sys/class/hwmon") {
+        let d = format!("/sys/class/hwmon/{h}");
+        let chip = texto(format!("{d}/name"));
+        if !["coretemp", "k10temp", "zenpower", "cpu_thermal"].contains(&chip.as_str()) {
+            continue;
+        }
+        for n in nomes(&d) {
+            let Some(s) = n.strip_suffix("_input").filter(|s| s.starts_with("temp")) else { continue };
+            if let Some(miligraus) = numero(format!("{d}/{n}")) {
+                v.push(SensorBruto { chip: chip.clone(), rotulo: texto(format!("{d}/{s}_label")), miligraus });
+            }
+        }
+    }
+    v
 }
 
 fn processador() -> (String, u32, u32) {
@@ -263,6 +283,14 @@ mod testes {
         let p = a.processos.iter().find(|p| p.pid == eu).unwrap();
         assert_eq!(Some(p.inicio), inicio_processo(eu));
         assert!(p.paginas > 0 && a.memoria["MemTotal"] > 0 && a.cpus.len() > 1);
+    }
+
+    #[test]
+    fn sensores_da_cpu_vem_so_de_chips_de_cpu() {
+        let v = sensores_cpu();
+        println!("{v:?}");
+        assert!(v.iter().all(|s| ["coretemp", "k10temp", "zenpower", "cpu_thermal"].contains(&s.chip.as_str())));
+        assert!(v.iter().all(|s| s.miligraus < 150_000));
     }
 
     #[test]

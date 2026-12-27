@@ -519,6 +519,7 @@
      "uso",
      "nucleos",
      "frequencia_mhz",
+     "temperatura",
      "fisicos",
      "logicos",
      "soquetes",
@@ -539,6 +540,12 @@
       "items": {
        "type": "number"
       }
+     },
+     "temperatura": {
+      "type": [
+       "number",
+       "null"
+      ]
      },
      "frequencia_mhz": {
       "type": [

@@ -21,6 +21,7 @@ objetos! {
         /// Linhas `cpu`, `cpu0`, ... de /proc/stat, em ticks.
         cpus: Vec<Vec<u64>>,
         frequencias_khz: Vec<u64>,
+        sensores_cpu: Vec<SensorBruto>,
         modelo_cpu: String,
         nucleos_fisicos: u32,
         soquetes: u32,
@@ -33,6 +34,8 @@ objetos! {
         usuarios: HashMap<u32, String>,
         processos: Vec<ProcessoBruto>,
     }
+    /// Sensor de temperatura da CPU em /sys/class/hwmon, em milésimos de °C.
+    SensorBruto { chip: String, rotulo: String, miligraus: i64 }
     DiscoBruto {
         nome: String, modelo: String, rotativo: bool, removivel: bool, setores: u64,
         setores_lidos: u64, setores_gravados: u64, ocupado_ms: u64,

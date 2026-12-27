@@ -28,6 +28,8 @@ contrato! {
     }
     Cpu {
         modelo: String, uso: f32, nucleos: Vec<f32>, frequencia_mhz: Option<u32>, fisicos: u32,
+        /// Em °C; ausente se a máquina não tiver sensor.
+        temperatura: Option<f32>,
         logicos: u32, soquetes: u32, processos: u32, threads: u32, descritores: u64, ligado_s: u64,
     }
     Memoria {

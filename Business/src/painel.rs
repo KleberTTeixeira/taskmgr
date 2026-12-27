@@ -30,6 +30,13 @@ fn uso_cpu(antes: &[u64], agora: &[u64]) -> f32 {
     (t - p) as f32 * 100.0 / t as f32
 }
 
+/// Temperatura em °C: o sensor do processador inteiro ou, sem ele, o núcleo mais quente.
+/// Com mais de um soquete, vale o mais quente. No AMD, `Tctl` pode ter acréscimo; `Tdie` é o valor real.
+fn temperatura_cpu(s: &[SensorBruto]) -> Option<f32> {
+    let maior = |inicio: &str| s.iter().filter(|x| x.rotulo.starts_with(inicio)).map(|x| x.miligraus).max();
+    ["Package id", "Tdie", "Tctl", ""].iter().find_map(|r| maior(r)).map(|m| m as f32 / 1000.0)
+}
+
 /// Identificador do aplicativo no grupo de controle do systemd (`app-<lançador>-<id>-<n>.scope`).
 /// Devolve também se veio da inicialização automática.
 pub fn aplicativo(grupo_controle: &str) -> Option<(String, bool)> {
@@ -162,6 +169,7 @@ pub fn montar(antes: &Amostra, a: &Amostra, nomes: &HashMap<String, String>, uid
             uso: uso(0),
             nucleos: (1..a.cpus.len()).map(uso).collect(),
             frequencia_mhz: (nf > 0).then(|| (a.frequencias_khz.iter().sum::<u64>() / nf / 1000) as u32),
+            temperatura: temperatura_cpu(&a.sensores_cpu),
             fisicos: if a.nucleos_fisicos == 0 { logicos } else { a.nucleos_fisicos },
             logicos,
             soquetes: a.soquetes.max(1),
@@ -253,6 +261,20 @@ mod testes {
     fn uso_da_cpu_ignora_tempo_parado_e_guest() {
         assert_eq!(uso_cpu(&[0; 10], &[25, 0, 25, 40, 10, 0, 0, 0, 25, 0]), 50.0);
         assert_eq!(uso_cpu(&[1, 1], &[1, 1]), 0.0);
+    }
+
+    #[test]
+    fn temperatura_da_cpu_por_fabricante() {
+        let t = |v: &[(&str, i64)]| {
+            temperatura_cpu(&v.iter().map(|(r, m)| SensorBruto { rotulo: r.to_string(), miligraus: *m, ..Default::default() }).collect::<Vec<_>>())
+        };
+        assert_eq!(t(&[("Package id 0", 88000), ("Core 0", 91000)]), Some(88.0));
+        assert_eq!(t(&[("Package id 0", 60000), ("Package id 1", 72500)]), Some(72.5));
+        assert_eq!(t(&[("Tctl", 80000), ("Tdie", 60000), ("Tccd1", 65000)]), Some(60.0));
+        assert_eq!(t(&[("Tctl", 55000), ("Tccd1", 65000)]), Some(55.0));
+        assert_eq!(t(&[("Core 0", 50000), ("Core 1", 61000)]), Some(61.0));
+        assert_eq!(t(&[("", 47000)]), Some(47.0));
+        assert_eq!(t(&[]), None);
     }
 
     #[test]

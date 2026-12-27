@@ -595,6 +595,7 @@
      "tamanho_pagina",
      "cpus",
      "frequencias_khz",
+     "sensores_cpu",
      "modelo_cpu",
      "nucleos_fisicos",
      "soquetes",
@@ -641,6 +642,12 @@
        "type": "integer",
        "format": "int64",
        "minimum": 0
+      }
+     },
+     "sensores_cpu": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/SensorBruto"
       }
      },
      "modelo_cpu": {
@@ -696,6 +703,27 @@
       "items": {
        "$ref": "#/components/schemas/ProcessoBruto"
       }
+     }
+    }
+   },
+   "SensorBruto": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "chip",
+     "rotulo",
+     "miligraus"
+    ],
+    "properties": {
+     "chip": {
+      "type": "string"
+     },
+     "rotulo": {
+      "type": "string"
+     },
+     "miligraus": {
+      "type": "integer",
+      "format": "int64"
      }
     }
    },

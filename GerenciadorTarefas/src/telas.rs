@@ -544,6 +544,7 @@ impl Telas {
                     }
                     fatos(ui, &[
                         ("Uso", porcento(c.uso)),
+                        ("Temperatura", c.temperatura.map_or("—".into(), |t| format!("{t:.0} °C"))),
                         ("Frequência média", c.frequencia_mhz.map_or("—".into(), |f| format!("{:.2} GHz", f as f64 / 1000.0).replace('.', ","))),
                         ("Processos", c.processos.to_string()),
                         ("Threads", c.threads.to_string()),
