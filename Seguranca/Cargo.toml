@@ -1,0 +1,19 @@
+[package]
+name = "seguranca"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+libc.workspace = true
+rustls.workspace = true
+ureq.workspace = true
+ring = "0.17"
+tokio = { version = "1", features = ["rt", "net", "time", "sync"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+hyper = { version = "1", features = ["http1", "server"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+http-body-util = "0.1"

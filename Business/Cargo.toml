@@ -1,0 +1,16 @@
+[package]
+name = "business"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "gerenciador-business"
+path = "src/main.rs"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+seguranca.workspace = true
+chrono-tz = "0.10"

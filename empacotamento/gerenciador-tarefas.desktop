@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Gerenciador de Tarefas
+Comment=Processos, desempenho, inicialização, usuários e serviços
+Exec=gerenciador-tarefas
+Icon=gerenciador-tarefas
+Terminal=false
+Categories=System;Monitor;
+Keywords=processos;cpu;memória;serviços;desempenho;
+StartupWMClass=gerenciador-tarefas

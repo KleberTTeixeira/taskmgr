@@ -1,0 +1,27 @@
+{
+  "chamadores": [
+    {
+      "nome": "interface",
+      "enderecos": ["127.0.0.1"],
+      "operacoes": [
+        "lerPainel",
+        "listarInicializacao",
+        "alterarInicializacao",
+        "listarServicos",
+        "acionarServico",
+        "encerrarProcessos",
+        "mudarPrioridade",
+        "executarTarefa"
+      ]
+    }
+  ],
+  "limites": {
+    "por_minuto_chamador": 600,
+    "por_minuto_usuario": 600,
+    "por_minuto_global": 1200,
+    "tamanho_maximo_requisicao": 65536,
+    "tempo_maximo_segundos": 15,
+    "alerta_recusas_por_minuto": 20,
+    "alerta_autenticacao_por_minuto": 5
+  }
+}

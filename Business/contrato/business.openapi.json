@@ -1,0 +1,1121 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Gerenciador de Tarefas — Business",
+  "version": "1.0.0"
+ },
+ "security": [
+  {
+   "certificado": [],
+   "token": []
+  }
+ ],
+ "paths": {
+  "/v1/painel": {
+   "get": {
+    "operationId": "lerPainel",
+    "summary": "Processos, usuários e desempenho",
+    "parameters": [
+     {
+      "name": "x-fuso",
+      "in": "header",
+      "required": true,
+      "description": "Fuso IANA, ex.: America/Sao_Paulo",
+      "schema": {
+       "type": "string",
+       "maxLength": 64
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Concluído",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Painel"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite ou penalidade; ver Retry-After",
+      "headers": {
+       "Retry-After": {
+        "schema": {
+         "type": "integer"
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erro"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Falha",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erro"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/inicializacao": {
+   "get": {
+    "operationId": "listarInicializacao",
+    "summary": "Programas iniciados com a sessão",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "Concluído",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ItemInicializacao"
+         }
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite ou penalidade; ver Retry-After",
+      "headers": {
+       "Retry-After": {
+        "schema": {
+         "type": "integer"
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erro"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Falha",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erro"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "alterarInicializacao",
+    "summary": "Habilita ou desabilita um programa",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EstadoInicializacao"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Concluído",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "null"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite ou penalidade; ver Retry-After",
+      "headers": {
+       "Retry-After": {
+        "schema": {
+         "type": "integer"
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erro"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Falha",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erro"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/servicos": {
+   "get": {
+    "operationId": "listarServicos",
+    "summary": "Serviços do systemd",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "Concluído",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/Servico"
+         }
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite ou penalidade; ver Retry-After",
+      "headers": {
+       "Retry-After": {
+        "schema": {
+         "type": "integer"
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erro"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Falha",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erro"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/servicos/acao": {
+   "post": {
+    "operationId": "acionarServico",
+    "summary": "Inicia, para ou reinicia um serviço",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AcaoServicoPedido"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Concluído",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "null"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite ou penalidade; ver Retry-After",
+      "headers": {
+       "Retry-After": {
+        "schema": {
+         "type": "integer"
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erro"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Falha",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erro"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/processos/encerrar": {
+   "post": {
+    "operationId": "encerrarProcessos",
+    "summary": "Encerra processos do usuário",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Encerrar"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Concluído",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "null"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite ou penalidade; ver Retry-After",
+      "headers": {
+       "Retry-After": {
+        "schema": {
+         "type": "integer"
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erro"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Falha",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erro"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/processos/prioridade": {
+   "post": {
+    "operationId": "mudarPrioridade",
+    "summary": "Muda a prioridade de um processo",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MudarPrioridade"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Concluído",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "null"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite ou penalidade; ver Retry-After",
+      "headers": {
+       "Retry-After": {
+        "schema": {
+         "type": "integer"
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erro"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Falha",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erro"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/processos/novo": {
+   "post": {
+    "operationId": "executarTarefa",
+    "summary": "Executa um comando, sem shell",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Executar"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Concluído",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "null"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite ou penalidade; ver Retry-After",
+      "headers": {
+       "Retry-After": {
+        "schema": {
+         "type": "integer"
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erro"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Falha",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erro"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "securitySchemes": {
+   "certificado": {
+    "type": "mutualTLS"
+   },
+   "token": {
+    "type": "http",
+    "scheme": "bearer"
+   }
+  },
+  "schemas": {
+   "Painel": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "momento",
+     "cpu",
+     "memoria",
+     "discos",
+     "redes",
+     "gpus",
+     "processos",
+     "usuarios"
+    ],
+    "properties": {
+     "momento": {
+      "type": "string"
+     },
+     "cpu": {
+      "$ref": "#/components/schemas/Cpu"
+     },
+     "memoria": {
+      "$ref": "#/components/schemas/Memoria"
+     },
+     "discos": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Disco"
+      }
+     },
+     "redes": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Rede"
+      }
+     },
+     "gpus": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Gpu"
+      }
+     },
+     "processos": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Processo"
+      }
+     },
+     "usuarios": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Usuario"
+      }
+     }
+    }
+   },
+   "Cpu": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "modelo",
+     "uso",
+     "nucleos",
+     "frequencia_mhz",
+     "fisicos",
+     "logicos",
+     "soquetes",
+     "processos",
+     "threads",
+     "descritores",
+     "ligado_s"
+    ],
+    "properties": {
+     "modelo": {
+      "type": "string"
+     },
+     "uso": {
+      "type": "number"
+     },
+     "nucleos": {
+      "type": "array",
+      "items": {
+       "type": "number"
+      }
+     },
+     "frequencia_mhz": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "minimum": 0
+     },
+     "fisicos": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "logicos": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "soquetes": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "processos": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "threads": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "descritores": {
+      "type": "integer",
+      "format": "int64",
+      "minimum": 0
+     },
+     "ligado_s": {
+      "type": "integer",
+      "format": "int64",
+      "minimum": 0
+     }
+    }
+   },
+   "Memoria": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "total",
+     "usada",
+     "disponivel",
+     "cache",
+     "confirmada",
+     "limite_confirmada",
+     "troca_total",
+     "troca_usada"
+    ],
+    "properties": {
+     "total": {
+      "type": "integer",
+      "format": "int64",
+      "minimum": 0
+     },
+     "usada": {
+      "type": "integer",
+      "format": "int64",
+      "minimum": 0
+     },
+     "disponivel": {
+      "type": "integer",
+      "format": "int64",
+      "minimum": 0
+     },
+     "cache": {
+      "type": "integer",
+      "format": "int64",
+      "minimum": 0
+     },
+     "confirmada": {
+      "type": "integer",
+      "format": "int64",
+      "minimum": 0
+     },
+     "limite_confirmada": {
+      "type": "integer",
+      "format": "int64",
+      "minimum": 0
+     },
+     "troca_total": {
+      "type": "integer",
+      "format": "int64",
+      "minimum": 0
+     },
+     "troca_usada": {
+      "type": "integer",
+      "format": "int64",
+      "minimum": 0
+     }
+    }
+   },
+   "Disco": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "nome",
+     "modelo",
+     "tipo",
+     "capacidade",
+     "ativo",
+     "leitura",
+     "escrita"
+    ],
+    "properties": {
+     "nome": {
+      "type": "string"
+     },
+     "modelo": {
+      "type": "string"
+     },
+     "tipo": {
+      "type": "string"
+     },
+     "capacidade": {
+      "type": "integer",
+      "format": "int64",
+      "minimum": 0
+     },
+     "ativo": {
+      "type": "number"
+     },
+     "leitura": {
+      "type": "integer",
+      "format": "int64",
+      "minimum": 0
+     },
+     "escrita": {
+      "type": "integer",
+      "format": "int64",
+      "minimum": 0
+     }
+    }
+   },
+   "Rede": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "nome",
+     "tipo",
+     "conectada",
+     "velocidade_mbps",
+     "recebe",
+     "envia"
+    ],
+    "properties": {
+     "nome": {
+      "type": "string"
+     },
+     "tipo": {
+      "type": "string"
+     },
+     "conectada": {
+      "type": "boolean"
+     },
+     "velocidade_mbps": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "minimum": 0
+     },
+     "recebe": {
+      "type": "integer",
+      "format": "int64",
+      "minimum": 0
+     },
+     "envia": {
+      "type": "integer",
+      "format": "int64",
+      "minimum": 0
+     }
+    }
+   },
+   "Gpu": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "nome",
+     "uso",
+     "memoria_usada",
+     "memoria_total",
+     "temperatura"
+    ],
+    "properties": {
+     "nome": {
+      "type": "string"
+     },
+     "uso": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "memoria_usada": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "format": "int64",
+      "minimum": 0
+     },
+     "memoria_total": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "format": "int64",
+      "minimum": 0
+     },
+     "temperatura": {
+      "type": [
+       "number",
+       "null"
+      ]
+     }
+    }
+   },
+   "Processo": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "pid",
+     "inicio",
+     "nome",
+     "grupo",
+     "categoria",
+     "usuario",
+     "cpu",
+     "memoria",
+     "leitura",
+     "escrita",
+     "estado",
+     "threads",
+     "prioridade",
+     "comando",
+     "iniciado_em",
+     "pode_alterar"
+    ],
+    "properties": {
+     "pid": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "inicio": {
+      "type": "integer",
+      "format": "int64",
+      "minimum": 0
+     },
+     "nome": {
+      "type": "string"
+     },
+     "grupo": {
+      "type": "string"
+     },
+     "categoria": {
+      "$ref": "#/components/schemas/Categoria"
+     },
+     "usuario": {
+      "type": "string"
+     },
+     "cpu": {
+      "type": "number"
+     },
+     "memoria": {
+      "type": "integer",
+      "format": "int64",
+      "minimum": 0
+     },
+     "leitura": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "format": "int64",
+      "minimum": 0
+     },
+     "escrita": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "format": "int64",
+      "minimum": 0
+     },
+     "estado": {
+      "type": "string"
+     },
+     "threads": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "prioridade": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "comando": {
+      "type": "string"
+     },
+     "iniciado_em": {
+      "type": "string"
+     },
+     "pode_alterar": {
+      "type": "boolean"
+     }
+    }
+   },
+   "Usuario": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "nome",
+     "atual",
+     "processos",
+     "cpu",
+     "memoria",
+     "leitura",
+     "escrita"
+    ],
+    "properties": {
+     "nome": {
+      "type": "string"
+     },
+     "atual": {
+      "type": "boolean"
+     },
+     "processos": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "cpu": {
+      "type": "number"
+     },
+     "memoria": {
+      "type": "integer",
+      "format": "int64",
+      "minimum": 0
+     },
+     "leitura": {
+      "type": "integer",
+      "format": "int64",
+      "minimum": 0
+     },
+     "escrita": {
+      "type": "integer",
+      "format": "int64",
+      "minimum": 0
+     }
+    }
+   },
+   "ItemInicializacao": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "nome",
+     "comando",
+     "origem",
+     "habilitado"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "nome": {
+      "type": "string"
+     },
+     "comando": {
+      "type": "string"
+     },
+     "origem": {
+      "type": "string"
+     },
+     "habilitado": {
+      "type": "boolean"
+     }
+    }
+   },
+   "EstadoInicializacao": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "habilitado"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "habilitado": {
+      "type": "boolean"
+     }
+    }
+   },
+   "Servico": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "escopo",
+     "nome",
+     "descricao",
+     "situacao",
+     "executando",
+     "habilitacao",
+     "pid",
+     "critico"
+    ],
+    "properties": {
+     "escopo": {
+      "type": "string"
+     },
+     "nome": {
+      "type": "string"
+     },
+     "descricao": {
+      "type": "string"
+     },
+     "situacao": {
+      "type": "string"
+     },
+     "executando": {
+      "type": "boolean"
+     },
+     "habilitacao": {
+      "type": "string"
+     },
+     "pid": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "format": "int32"
+     },
+     "critico": {
+      "type": "boolean"
+     }
+    }
+   },
+   "AcaoServicoPedido": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "escopo",
+     "nome",
+     "acao"
+    ],
+    "properties": {
+     "escopo": {
+      "type": "string",
+      "enum": [
+       "sistema",
+       "usuario"
+      ]
+     },
+     "nome": {
+      "type": "string",
+      "maxLength": 247
+     },
+     "acao": {
+      "type": "string",
+      "enum": [
+       "iniciar",
+       "parar",
+       "reiniciar"
+      ]
+     }
+    }
+   },
+   "Alvo": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "pid",
+     "inicio"
+    ],
+    "properties": {
+     "pid": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "inicio": {
+      "type": "integer",
+      "format": "int64",
+      "minimum": 0
+     }
+    }
+   },
+   "Encerrar": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "alvos",
+     "forcar"
+    ],
+    "properties": {
+     "alvos": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Alvo"
+      },
+      "minItems": 1,
+      "maxItems": 512
+     },
+     "forcar": {
+      "type": "boolean"
+     }
+    }
+   },
+   "MudarPrioridade": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "pid",
+     "inicio",
+     "prioridade"
+    ],
+    "properties": {
+     "pid": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "inicio": {
+      "type": "integer",
+      "format": "int64",
+      "minimum": 0
+     },
+     "prioridade": {
+      "type": "string",
+      "enum": [
+       "alta",
+       "normal",
+       "reduzida",
+       "baixa",
+       "minima"
+      ]
+     }
+    }
+   },
+   "Executar": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "comando"
+    ],
+    "properties": {
+     "comando": {
+      "type": "string",
+      "maxLength": 4096
+     }
+    }
+   },
+   "Categoria": {
+    "type": "string",
+    "enum": [
+     "aplicativo",
+     "segundo_plano",
+     "sistema"
+    ]
+   },
+   "Erro": {
+    "type": "object",
+    "properties": {
+     "mensagem": {
+      "type": "string"
+     },
+     "tentar_em_segundos": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "mensagem"
+    ]
+   }
+  }
+ }
+}

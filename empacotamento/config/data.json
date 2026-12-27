@@ -1,0 +1,28 @@
+{
+  "chamadores": [
+    {
+      "nome": "business",
+      "enderecos": ["127.0.0.1"],
+      "operacoes": [
+        "lerAmostra",
+        "listarAtalhos",
+        "lerInicializacao",
+        "gravarInicializacao",
+        "listarServicos",
+        "acionarServico",
+        "enviarSinal",
+        "definirPrioridade",
+        "iniciarTarefa"
+      ]
+    }
+  ],
+  "limites": {
+    "por_minuto_chamador": 2400,
+    "por_minuto_usuario": 2400,
+    "por_minuto_global": 2400,
+    "tamanho_maximo_requisicao": 131072,
+    "tempo_maximo_segundos": 12,
+    "alerta_recusas_por_minuto": 20,
+    "alerta_autenticacao_por_minuto": 5
+  }
+}

@@ -1,0 +1,1164 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Gerenciador de Tarefas — Data",
+  "version": "1.0.0"
+ },
+ "security": [
+  {
+   "certificado": []
+  }
+ ],
+ "paths": {
+  "/v1/amostra": {
+   "get": {
+    "operationId": "lerAmostra",
+    "summary": "Contadores do sistema",
+    "parameters": [
+     {
+      "name": "x-usuario",
+      "in": "header",
+      "required": true,
+      "description": "UID do usuário final",
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]+$"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Concluído",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Amostra"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite ou penalidade; ver Retry-After",
+      "headers": {
+       "Retry-After": {
+        "schema": {
+         "type": "integer"
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erro"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Falha",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erro"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/atalhos": {
+   "get": {
+    "operationId": "listarAtalhos",
+    "summary": "Nomes dos aplicativos instalados",
+    "parameters": [
+     {
+      "name": "x-usuario",
+      "in": "header",
+      "required": true,
+      "description": "UID do usuário final",
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]+$"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Concluído",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/AtalhoBruto"
+         }
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite ou penalidade; ver Retry-After",
+      "headers": {
+       "Retry-After": {
+        "schema": {
+         "type": "integer"
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erro"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Falha",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erro"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/inicializacao": {
+   "get": {
+    "operationId": "lerInicializacao",
+    "summary": "Arquivos de inicialização automática",
+    "parameters": [
+     {
+      "name": "x-usuario",
+      "in": "header",
+      "required": true,
+      "description": "UID do usuário final",
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]+$"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Concluído",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InicializacaoBruta"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite ou penalidade; ver Retry-After",
+      "headers": {
+       "Retry-After": {
+        "schema": {
+         "type": "integer"
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erro"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Falha",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erro"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "operationId": "gravarInicializacao",
+    "summary": "Grava um arquivo no diretório do usuário",
+    "parameters": [
+     {
+      "name": "x-usuario",
+      "in": "header",
+      "required": true,
+      "description": "UID do usuário final",
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]+$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GravarInicializacao"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Concluído",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "null"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite ou penalidade; ver Retry-After",
+      "headers": {
+       "Retry-After": {
+        "schema": {
+         "type": "integer"
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erro"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Falha",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erro"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/servicos": {
+   "get": {
+    "operationId": "listarServicos",
+    "summary": "Serviços do systemd",
+    "parameters": [
+     {
+      "name": "x-usuario",
+      "in": "header",
+      "required": true,
+      "description": "UID do usuário final",
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]+$"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Concluído",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ServicoBruto"
+         }
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite ou penalidade; ver Retry-After",
+      "headers": {
+       "Retry-After": {
+        "schema": {
+         "type": "integer"
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erro"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Falha",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erro"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/servicos/acao": {
+   "post": {
+    "operationId": "acionarServico",
+    "summary": "Executa a ação no systemd",
+    "parameters": [
+     {
+      "name": "x-usuario",
+      "in": "header",
+      "required": true,
+      "description": "UID do usuário final",
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]+$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AcaoServico"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Concluído",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "null"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite ou penalidade; ver Retry-After",
+      "headers": {
+       "Retry-After": {
+        "schema": {
+         "type": "integer"
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erro"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Falha",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erro"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/processos/sinal": {
+   "post": {
+    "operationId": "enviarSinal",
+    "summary": "Envia um sinal ao processo",
+    "parameters": [
+     {
+      "name": "x-usuario",
+      "in": "header",
+      "required": true,
+      "description": "UID do usuário final",
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]+$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Sinal"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Concluído",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "null"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite ou penalidade; ver Retry-After",
+      "headers": {
+       "Retry-After": {
+        "schema": {
+         "type": "integer"
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erro"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Falha",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erro"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/processos/prioridade": {
+   "post": {
+    "operationId": "definirPrioridade",
+    "summary": "Define o valor nice",
+    "parameters": [
+     {
+      "name": "x-usuario",
+      "in": "header",
+      "required": true,
+      "description": "UID do usuário final",
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]+$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Prioridade"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Concluído",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "null"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite ou penalidade; ver Retry-After",
+      "headers": {
+       "Retry-After": {
+        "schema": {
+         "type": "integer"
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erro"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Falha",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erro"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/processos/novo": {
+   "post": {
+    "operationId": "iniciarTarefa",
+    "summary": "Inicia um programa",
+    "parameters": [
+     {
+      "name": "x-usuario",
+      "in": "header",
+      "required": true,
+      "description": "UID do usuário final",
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]+$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NovaTarefa"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Concluído",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "null"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite ou penalidade; ver Retry-After",
+      "headers": {
+       "Retry-After": {
+        "schema": {
+         "type": "integer"
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erro"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Falha",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erro"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "securitySchemes": {
+   "certificado": {
+    "type": "mutualTLS"
+   }
+  },
+  "schemas": {
+   "Amostra": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "ligado_s",
+     "inicio_sistema",
+     "ticks_por_segundo",
+     "tamanho_pagina",
+     "cpus",
+     "frequencias_khz",
+     "modelo_cpu",
+     "nucleos_fisicos",
+     "soquetes",
+     "memoria",
+     "descritores",
+     "discos",
+     "redes",
+     "gpus",
+     "usuarios",
+     "processos"
+    ],
+    "properties": {
+     "ligado_s": {
+      "type": "number"
+     },
+     "inicio_sistema": {
+      "type": "integer",
+      "format": "int64"
+     },
+     "ticks_por_segundo": {
+      "type": "integer",
+      "format": "int64",
+      "minimum": 0
+     },
+     "tamanho_pagina": {
+      "type": "integer",
+      "format": "int64",
+      "minimum": 0
+     },
+     "cpus": {
+      "type": "array",
+      "items": {
+       "type": "array",
+       "items": {
+        "type": "integer",
+        "format": "int64",
+        "minimum": 0
+       }
+      }
+     },
+     "frequencias_khz": {
+      "type": "array",
+      "items": {
+       "type": "integer",
+       "format": "int64",
+       "minimum": 0
+      }
+     },
+     "modelo_cpu": {
+      "type": "string"
+     },
+     "nucleos_fisicos": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "soquetes": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "memoria": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "integer",
+       "format": "int64",
+       "minimum": 0
+      }
+     },
+     "descritores": {
+      "type": "integer",
+      "format": "int64",
+      "minimum": 0
+     },
+     "discos": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/DiscoBruto"
+      }
+     },
+     "redes": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/RedeBruta"
+      }
+     },
+     "gpus": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/GpuBruta"
+      }
+     },
+     "usuarios": {
+      "type": "object",
+      "additionalProperties": {
+       "type": "string"
+      }
+     },
+     "processos": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ProcessoBruto"
+      }
+     }
+    }
+   },
+   "DiscoBruto": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "nome",
+     "modelo",
+     "rotativo",
+     "removivel",
+     "setores",
+     "setores_lidos",
+     "setores_gravados",
+     "ocupado_ms"
+    ],
+    "properties": {
+     "nome": {
+      "type": "string"
+     },
+     "modelo": {
+      "type": "string"
+     },
+     "rotativo": {
+      "type": "boolean"
+     },
+     "removivel": {
+      "type": "boolean"
+     },
+     "setores": {
+      "type": "integer",
+      "format": "int64",
+      "minimum": 0
+     },
+     "setores_lidos": {
+      "type": "integer",
+      "format": "int64",
+      "minimum": 0
+     },
+     "setores_gravados": {
+      "type": "integer",
+      "format": "int64",
+      "minimum": 0
+     },
+     "ocupado_ms": {
+      "type": "integer",
+      "format": "int64",
+      "minimum": 0
+     }
+    }
+   },
+   "RedeBruta": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "nome",
+     "sem_fio",
+     "fisica",
+     "estado",
+     "velocidade",
+     "recebidos",
+     "enviados"
+    ],
+    "properties": {
+     "nome": {
+      "type": "string"
+     },
+     "sem_fio": {
+      "type": "boolean"
+     },
+     "fisica": {
+      "type": "boolean"
+     },
+     "estado": {
+      "type": "string"
+     },
+     "velocidade": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "format": "int64"
+     },
+     "recebidos": {
+      "type": "integer",
+      "format": "int64",
+      "minimum": 0
+     },
+     "enviados": {
+      "type": "integer",
+      "format": "int64",
+      "minimum": 0
+     }
+    }
+   },
+   "GpuBruta": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "nome",
+     "uso",
+     "memoria_usada",
+     "memoria_total",
+     "temperatura"
+    ],
+    "properties": {
+     "nome": {
+      "type": "string"
+     },
+     "uso": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "memoria_usada": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "format": "int64",
+      "minimum": 0
+     },
+     "memoria_total": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "format": "int64",
+      "minimum": 0
+     },
+     "temperatura": {
+      "type": [
+       "number",
+       "null"
+      ]
+     }
+    }
+   },
+   "ProcessoBruto": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "pid",
+     "pai",
+     "uid",
+     "nome",
+     "estado",
+     "ticks",
+     "prioridade",
+     "threads",
+     "inicio",
+     "paginas",
+     "paginas_compartilhadas",
+     "lidos",
+     "gravados",
+     "grupo_controle",
+     "comando"
+    ],
+    "properties": {
+     "pid": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "pai": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "uid": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "nome": {
+      "type": "string"
+     },
+     "estado": {
+      "type": "string"
+     },
+     "ticks": {
+      "type": "integer",
+      "format": "int64",
+      "minimum": 0
+     },
+     "prioridade": {
+      "type": "integer",
+      "format": "int32"
+     },
+     "threads": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "inicio": {
+      "type": "integer",
+      "format": "int64",
+      "minimum": 0
+     },
+     "paginas": {
+      "type": "integer",
+      "format": "int64",
+      "minimum": 0
+     },
+     "paginas_compartilhadas": {
+      "type": "integer",
+      "format": "int64",
+      "minimum": 0
+     },
+     "lidos": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "format": "int64",
+      "minimum": 0
+     },
+     "gravados": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "format": "int64",
+      "minimum": 0
+     },
+     "grupo_controle": {
+      "type": "string"
+     },
+     "comando": {
+      "type": "string"
+     }
+    }
+   },
+   "AtalhoBruto": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "linhas"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "linhas": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    }
+   },
+   "InicializacaoBruta": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "area_trabalho",
+     "arquivos"
+    ],
+    "properties": {
+     "area_trabalho": {
+      "type": "string"
+     },
+     "arquivos": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ArquivoInicializacao"
+      }
+     }
+    }
+   },
+   "ArquivoInicializacao": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "arquivo",
+     "do_usuario",
+     "texto"
+    ],
+    "properties": {
+     "arquivo": {
+      "type": "string"
+     },
+     "do_usuario": {
+      "type": "boolean"
+     },
+     "texto": {
+      "type": "string"
+     }
+    }
+   },
+   "GravarInicializacao": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "arquivo",
+     "texto"
+    ],
+    "properties": {
+     "arquivo": {
+      "type": "string",
+      "maxLength": 255,
+      "pattern": "^[^./][^/]*\\.desktop$"
+     },
+     "texto": {
+      "type": "string"
+     }
+    }
+   },
+   "ServicoBruto": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "escopo",
+     "unidade",
+     "descricao",
+     "carga",
+     "atividade",
+     "detalhe",
+     "habilitacao",
+     "pid"
+    ],
+    "properties": {
+     "escopo": {
+      "type": "string"
+     },
+     "unidade": {
+      "type": "string"
+     },
+     "descricao": {
+      "type": "string"
+     },
+     "carga": {
+      "type": "string"
+     },
+     "atividade": {
+      "type": "string"
+     },
+     "detalhe": {
+      "type": "string"
+     },
+     "habilitacao": {
+      "type": "string"
+     },
+     "pid": {
+      "type": "integer",
+      "format": "int32"
+     }
+    }
+   },
+   "AcaoServico": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "escopo",
+     "unidade",
+     "acao"
+    ],
+    "properties": {
+     "escopo": {
+      "type": "string",
+      "enum": [
+       "sistema",
+       "usuario"
+      ]
+     },
+     "unidade": {
+      "type": "string",
+      "maxLength": 255
+     },
+     "acao": {
+      "type": "string",
+      "enum": [
+       "start",
+       "stop",
+       "restart"
+      ]
+     }
+    }
+   },
+   "Sinal": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "pid",
+     "inicio",
+     "sinal"
+    ],
+    "properties": {
+     "pid": {
+      "type": "integer",
+      "format": "int32",
+      "minimum": 2
+     },
+     "inicio": {
+      "type": "integer",
+      "format": "int64",
+      "minimum": 0
+     },
+     "sinal": {
+      "type": "integer",
+      "format": "int32",
+      "enum": [
+       9,
+       15
+      ]
+     }
+    }
+   },
+   "Prioridade": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "pid",
+     "inicio",
+     "valor"
+    ],
+    "properties": {
+     "pid": {
+      "type": "integer",
+      "format": "int32",
+      "minimum": 2
+     },
+     "inicio": {
+      "type": "integer",
+      "format": "int64",
+      "minimum": 0
+     },
+     "valor": {
+      "type": "integer",
+      "format": "int32",
+      "minimum": -20,
+      "maximum": 19
+     }
+    }
+   },
+   "NovaTarefa": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "argumentos"
+    ],
+    "properties": {
+     "argumentos": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "minItems": 1
+     }
+    }
+   },
+   "Erro": {
+    "type": "object",
+    "properties": {
+     "mensagem": {
+      "type": "string"
+     },
+     "tentar_em_segundos": {
+      "type": "integer"
+     }
+    },
+    "required": [
+     "mensagem"
+    ]
+   }
+  }
+ }
+}
