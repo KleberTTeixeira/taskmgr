@@ -14,6 +14,8 @@ use std::process::{Command, Stdio};
 
 const ARQUIVO_MAXIMO: u64 = 64 * 1024;
 
+const KILL: &str = "/usr/lib/gerenciador-tarefas/kill-verificado";
+
 pub struct Linux;
 
 fn falha(e: io::Error) -> Falha {
@@ -53,6 +55,32 @@ fn referencia(pid: i32, inicio: u64) -> Result<OwnedFd, Falha> {
         return Err(Falha::NaoEncontrado);
     }
     Ok(fd)
+}
+
+/// O programa confere o início de cada PID depois da senha e só então chama o kill.
+fn comando_kill(programa: &str, k: &Kill) -> Command {
+    let mut c = if k.administrador {
+        let mut c = Command::new("/usr/bin/pkexec");
+        c.args(["--disable-internal-agent", programa]);
+        c
+    } else {
+        Command::new(programa)
+    };
+    c.arg(&k.sinal).args(k.alvos.iter().map(|a| format!("{}:{}", a.pid, a.inicio)));
+    c.env("LC_ALL", "C.UTF-8").stdin(Stdio::null());
+    c
+}
+
+fn executar_kill(mut c: Command, administrador: bool) -> Result<(), Falha> {
+    let s = c.output().map_err(falha)?;
+    match s.status.code() {
+        Some(0) => Ok(()),
+        // Nenhum dos processos existe mais.
+        Some(3) => Err(Falha::NaoEncontrado),
+        // Senha cancelada, recusada ou não pedida.
+        Some(126 | 127) if administrador => Err(Falha::Proibido),
+        _ => Err(Falha::Interno(String::from_utf8_lossy(&s.stderr).trim().to_string())),
+    }
 }
 
 fn systemctl(escopo: &str, args: &[&str]) -> Command {
@@ -197,6 +225,10 @@ impl RepositorioSistema for Linux {
         if r < 0 { Err(falha(io::Error::last_os_error())) } else { Ok(()) }
     }
 
+    fn kill(&self, _: &str, k: &Kill) -> Result<(), Falha> {
+        executar_kill(comando_kill(KILL, k), k.administrador)
+    }
+
     fn prioridade(&self, _: &str, p: &Prioridade) -> Result<(), Falha> {
         let _fd = referencia(p.pid, p.inicio)?;
         // No Linux a prioridade é por thread.
@@ -239,6 +271,23 @@ mod testes {
         assert_eq!(r.len(), 2);
         assert_eq!((r[1].pid, r[1].habilitacao.as_str(), r[1].detalhe.as_str()), (812, "enabled", "running"));
         assert_eq!(r[0].unidade, "cups.service");
+    }
+
+    #[test]
+    fn kill_confere_o_inicio_e_so_usa_pkexec_com_senha() {
+        let programa = concat!(env!("CARGO_MANIFEST_DIR"), "/../empacotamento/kill-verificado");
+        let mut f = Command::new("sleep").arg("30").spawn().unwrap();
+        let pid = f.id() as i32;
+        let inicio = leitura::inicio_processo(pid).unwrap();
+        let k = |inicio, administrador| Kill { alvos: vec![AlvoKill { pid, inicio }], sinal: "TERM".into(), administrador };
+        assert_eq!(executar_kill(comando_kill(programa, &k(inicio + 1, false)), false), Err(Falha::NaoEncontrado));
+        assert!(f.try_wait().unwrap().is_none());
+        assert_eq!(executar_kill(comando_kill(programa, &k(inicio, false)), false), Ok(()));
+        assert!(!f.wait().unwrap().success());
+        let c = comando_kill("/x", &k(7, true));
+        let alvo = format!("{pid}:7");
+        assert_eq!(c.get_program(), "/usr/bin/pkexec");
+        assert_eq!(c.get_args().collect::<Vec<_>>(), ["--disable-internal-agent", "/x", "TERM", alvo.as_str()]);
     }
 
     #[test]

@@ -23,12 +23,23 @@ pub enum Confirmar {
     Servico { servico: Servico, acao: &'static str },
 }
 
+/// Janela do comando kill.
+#[derive(Clone)]
+pub struct JanelaKill {
+    pub nome: String,
+    pub alvos: Vec<Alvo>,
+    pub forcar: bool,
+    /// Algum dos processos não é do usuário.
+    pub senha: bool,
+}
+
 pub struct Telas {
     pub filtro: String,
     pub selecao: Option<Selecao>,
     pub servico: Option<(String, String)>,
     pub item: Option<String>,
     pub confirmar: Option<Confirmar>,
+    pub kill: Option<JanelaKill>,
     pub ir_para_detalhes: bool,
     abertos: HashSet<(Categoria, String)>,
     ordem_processos: Ordem,
@@ -49,6 +60,7 @@ impl Default for Telas {
             servico: None,
             item: None,
             confirmar: None,
+            kill: None,
             ir_para_detalhes: false,
             abertos: HashSet::new(),
             ordem_processos: o(1, true),
@@ -144,6 +156,23 @@ pub fn selecionados(p: &Painel, s: &Selecao) -> Option<(String, Vec<Alvo>, bool)
     (!v.is_empty()).then(|| (nome, v.iter().map(|p| alvo(p)).collect(), v.iter().all(|p| p.pode_alterar)))
 }
 
+fn janela_kill(nome: &str, itens: &[&Processo]) -> Option<JanelaKill> {
+    let pode = !itens.is_empty() && itens.iter().all(|p| p.aceita_kill);
+    pode.then(|| JanelaKill {
+        nome: nome.into(),
+        alvos: itens.iter().map(|p| alvo(p)).collect(),
+        forcar: false,
+        senha: itens.iter().any(|p| !p.pode_alterar),
+    })
+}
+
+/// Janela do kill para a seleção atual; vazia se algum processo for do kernel ou o inicial.
+pub fn kill_da_selecao(p: &Painel, s: &Selecao) -> Option<JanelaKill> {
+    let (nome, alvos, _) = selecionados(p, s)?;
+    let itens: Vec<&Processo> = p.processos.iter().filter(|x| alvos.contains(&alvo(x))).collect();
+    janela_kill(&nome, &itens)
+}
+
 impl Telas {
     fn menu(&mut self, ui: &mut Ui, l: &Ligacao, nome: &str, itens: &[&Processo], detalhes: bool) {
         let pode = itens.iter().all(|p| p.pode_alterar);
@@ -155,6 +184,11 @@ impl Telas {
         }
         if ui.add_enabled(pode, egui::Button::new("Forçar encerramento…")).clicked() {
             self.confirmar = Some(Confirmar::Forcar { nome: nome.into(), alvos: alvos() });
+            ui.close();
+        }
+        let kill = janela_kill(nome, itens);
+        if ui.add_enabled(kill.is_some(), egui::Button::new("Encerrar com kill…")).clicked() {
+            self.kill = kill;
             ui.close();
         }
         if let [p] = itens {

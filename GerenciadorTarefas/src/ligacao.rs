@@ -230,6 +230,11 @@ impl Ligacao {
         self.pedir("/v1/processos/encerrar", Encerrar { alvos, forcar }, ok, format!("Não foi possível encerrar “{nome}”."));
     }
 
+    pub fn kill(&self, nome: &str, alvos: Vec<Alvo>, sinal: &str) {
+        let ok = format!("kill -{sinal} enviado a “{nome}”.");
+        self.pedir("/v1/processos/kill", EncerrarComKill { alvos, sinal: sinal.into() }, ok, format!("Não foi possível encerrar “{nome}” com kill."));
+    }
+
     pub fn prioridade(&self, p: &Processo, prioridade: &str) {
         let m = MudarPrioridade { pid: p.pid, inicio: p.inicio, prioridade: prioridade.into() };
         self.pedir("/v1/processos/prioridade", m, format!("Prioridade de “{}” alterada.", p.nome), format!("Não foi possível alterar a prioridade de “{}”.", p.nome));

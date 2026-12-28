@@ -11,6 +11,7 @@ pub trait RepositorioSistema: Send + Sync {
     fn servicos(&self, usuario: &str) -> Result<Vec<ServicoBruto>, Falha>;
     fn acao_servico(&self, usuario: &str, a: &AcaoServico) -> Result<(), Falha>;
     fn sinal(&self, usuario: &str, s: &Sinal) -> Result<(), Falha>;
+    fn kill(&self, usuario: &str, k: &Kill) -> Result<(), Falha>;
     fn prioridade(&self, usuario: &str, p: &Prioridade) -> Result<(), Falha>;
     fn nova_tarefa(&self, usuario: &str, t: &NovaTarefa) -> Result<(), Falha>;
 }

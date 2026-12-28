@@ -110,6 +110,28 @@ impl<R: RepositorioSistema> Gerenciador<R> {
         Ok(())
     }
 
+    /// Encerra pelo comando kill. Se algum alvo não for do usuário, Data pede a senha de administrador.
+    pub fn encerrar_com_kill(&self, u: &str, e: &EncerrarComKill) -> Result<(), Falha> {
+        if e.alvos.is_empty() || e.alvos.len() > MAXIMO_ALVOS || !matches!(e.sinal.as_str(), "TERM" | "KILL") {
+            return Err(Falha::Contrato);
+        }
+        let a = self.repo.amostra(u)?;
+        let mut k = Kill { alvos: Vec::new(), sinal: e.sinal.clone(), administrador: false };
+        for t in &e.alvos {
+            // Processo que já terminou não impede o encerramento dos demais.
+            let Some(p) = a.processos.iter().find(|p| p.pid == t.pid && p.inicio == t.inicio) else { continue };
+            if !painel::aceita_kill(p) {
+                return Err(Falha::Proibido);
+            }
+            k.administrador |= !painel::pode_alterar(p, self.uid);
+            k.alvos.push(AlvoKill { pid: t.pid, inicio: t.inicio });
+        }
+        if k.alvos.is_empty() {
+            return Err(Falha::NaoEncontrado);
+        }
+        self.repo.kill(u, &k)
+    }
+
     pub fn mudar_prioridade(&self, u: &str, m: &MudarPrioridade) -> Result<(), Falha> {
         let valor = match m.prioridade.as_str() {
             "alta" => -10,
@@ -275,6 +297,10 @@ mod testes {
         fn servicos(&self, _: &str) -> Result<Vec<ServicoBruto>, Falha> { Ok(self.servicos.clone()) }
         fn acao_servico(&self, _: &str, a: &AcaoServico) -> Result<(), Falha> { self.anotar(format!("{} {} {}", a.escopo, a.acao, a.unidade)) }
         fn sinal(&self, _: &str, s: &Sinal) -> Result<(), Falha> { self.anotar(format!("{} {}", s.sinal, s.pid)) }
+        fn kill(&self, _: &str, k: &Kill) -> Result<(), Falha> {
+            let p: Vec<String> = k.alvos.iter().map(|a| a.pid.to_string()).collect();
+            self.anotar(format!("kill {} {} {}", k.sinal, p.join(","), k.administrador))
+        }
         fn prioridade(&self, _: &str, p: &Prioridade) -> Result<(), Falha> { self.anotar(format!("nice {} {}", p.valor, p.pid)) }
         fn nova_tarefa(&self, _: &str, t: &NovaTarefa) -> Result<(), Falha> { self.anotar(t.argumentos.join("|")) }
     }
@@ -299,6 +325,23 @@ mod testes {
         assert_eq!(g.encerrar("u", &encerrar(&[(10, 8)], true)), Err(Falha::NaoEncontrado));
         assert_eq!(g.encerrar("u", &encerrar(&[], true)), Err(Falha::Contrato));
         assert!(g.repo.feito.lock().unwrap().is_empty());
+    }
+
+    #[test]
+    fn kill_pede_senha_so_para_processo_alheio() {
+        let mut g = com_processos();
+        g.repo.amostra.processos.push(ProcessoBruto { pid: 50, pai: 2, inicio: 7, ..Default::default() });
+        g.repo.amostra.processos.push(ProcessoBruto { pid: 1, inicio: 7, ..Default::default() });
+        let k = |pids: &[(i32, u64)], sinal: &str| EncerrarComKill { alvos: encerrar(pids, false).alvos, sinal: sinal.into() };
+        assert_eq!(g.encerrar_com_kill("u", &k(&[(10, 7), (11, 8)], "TERM")), Ok(()));
+        assert_eq!(g.encerrar_com_kill("u", &k(&[(10, 7), (12, 7)], "KILL")), Ok(()));
+        assert_eq!(*g.repo.feito.lock().unwrap(), ["kill TERM 10 false", "kill KILL 10,12 true"]);
+        assert_eq!(g.encerrar_com_kill("u", &k(&[(10, 7), (50, 7)], "KILL")), Err(Falha::Proibido));
+        assert_eq!(g.encerrar_com_kill("u", &k(&[(1, 7)], "KILL")), Err(Falha::Proibido));
+        assert_eq!(g.encerrar_com_kill("u", &k(&[(10, 8)], "TERM")), Err(Falha::NaoEncontrado));
+        assert_eq!(g.encerrar_com_kill("u", &k(&[(10, 7)], "HUP")), Err(Falha::Contrato));
+        assert_eq!(g.encerrar_com_kill("u", &k(&[], "TERM")), Err(Falha::Contrato));
+        assert_eq!(g.repo.feito.lock().unwrap().len(), 2);
     }
 
     #[test]

@@ -1,0 +1,33 @@
+#!/bin/sh
+# Uso: kill-verificado TERM|KILL pid:inicio...
+# Confere se cada PID ainda é o mesmo processo (o PID pode ser reutilizado
+# enquanto a senha é digitada) e então chama o kill do sistema.
+set -euf
+PATH=/usr/bin:/bin
+export PATH
+
+recusar() { echo "argumento inválido" >&2; exit 64; }
+numero() { case $1 in ''|*[!0-9]*) recusar ;; esac; }
+# Campo 22 de /proc/<pid>/stat; o nome, entre parênteses, pode conter espaços.
+inicio() {
+    s=$(cat "/proc/$1/stat" 2>/dev/null) || return 0
+    set -- ${s##*) }
+    shift 19
+    echo "$1"
+}
+
+[ $# -ge 2 ] || recusar
+sinal=$1
+shift
+case $sinal in TERM|KILL) ;; *) recusar ;; esac
+lista=
+for alvo in "$@"; do
+    pid=${alvo%%:*}
+    esperado=${alvo#*:}
+    numero "$pid"
+    numero "$esperado"
+    [ "$pid" -gt 1 ] || recusar
+    [ "$(inicio "$pid")" != "$esperado" ] || lista="$lista $pid"
+done
+[ -n "$lista" ] || exit 3
+exec /usr/bin/kill -s "$sinal" -- $lista

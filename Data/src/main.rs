@@ -13,7 +13,7 @@ const fn op(nome: &'static str, metodo: &'static str, caminho: &'static str, tem
     Operacao { nome, metodo, caminho, tempo_segundos }
 }
 
-static OPERACOES: [Operacao; 9] = [
+static OPERACOES: [Operacao; 10] = [
     op("lerAmostra", "GET", "/v1/amostra", None),
     op("listarAtalhos", "GET", "/v1/atalhos", None),
     op("lerInicializacao", "GET", "/v1/inicializacao", None),
@@ -21,6 +21,7 @@ static OPERACOES: [Operacao; 9] = [
     op("listarServicos", "GET", "/v1/servicos", None),
     op("acionarServico", "POST", "/v1/servicos/acao", Some(120)),
     op("enviarSinal", "POST", "/v1/processos/sinal", None),
+    op("executarKill", "POST", "/v1/processos/kill", Some(120)),
     op("definirPrioridade", "POST", "/v1/processos/prioridade", None),
     op("iniciarTarefa", "POST", "/v1/processos/novo", None),
 ];
@@ -73,6 +74,13 @@ impl<R: RepositorioSistema + 'static> Tratador for Api<R> {
                     return Err(Falha::Contrato);
                 }
                 json(s.sinal(u, &x)?)
+            }
+            "executarKill" => {
+                let k: business::objetos::Kill = r.corpo()?;
+                if k.alvos.is_empty() || k.alvos.len() > 512 || k.alvos.iter().any(|a| a.pid < 2) || !["TERM", "KILL"].contains(&k.sinal.as_str()) {
+                    return Err(Falha::Contrato);
+                }
+                json(s.kill(u, &k)?)
             }
             "definirPrioridade" => {
                 let p: business::objetos::Prioridade = r.corpo()?;

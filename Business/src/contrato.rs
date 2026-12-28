@@ -43,6 +43,8 @@ contrato! {
         pid: i32, inicio: u64, nome: String, grupo: String, categoria: Categoria, usuario: String,
         cpu: f32, memoria: u64, leitura: Option<u64>, escrita: Option<u64>, estado: String,
         threads: u32, prioridade: i32, comando: String, iniciado_em: String, pode_alterar: bool,
+        /// Pode ser encerrado com kill, com senha se não for do usuário.
+        aceita_kill: bool,
     }
     Usuario { nome: String, atual: bool, processos: u32, cpu: f32, memoria: u64, leitura: u64, escrita: u64 }
     ItemInicializacao { id: String, nome: String, comando: String, origem: String, habilitado: bool }
@@ -54,6 +56,7 @@ contrato! {
     AcaoServicoPedido { escopo: String, nome: String, acao: String }
     Alvo { pid: i32, inicio: u64 }
     Encerrar { alvos: Vec<Alvo>, forcar: bool }
+    EncerrarComKill { alvos: Vec<Alvo>, sinal: String }
     MudarPrioridade { pid: i32, inicio: u64, prioridade: String }
     Executar { comando: String }
 }

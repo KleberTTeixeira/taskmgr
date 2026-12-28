@@ -11,6 +11,7 @@
         "listarServicos",
         "acionarServico",
         "enviarSinal",
+        "executarKill",
         "definirPrioridade",
         "iniciarTarefa"
       ]

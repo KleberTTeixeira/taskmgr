@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Gerenciador de Tarefas — Business",
-  "version": "1.0.0"
+  "version": "1.2.0"
  },
  "security": [
   {
@@ -287,6 +287,62 @@
       "application/json": {
        "schema": {
         "$ref": "#/components/schemas/Encerrar"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Concluído",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "null"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite ou penalidade; ver Retry-After",
+      "headers": {
+       "Retry-After": {
+        "schema": {
+         "type": "integer"
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erro"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Falha",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erro"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/processos/kill": {
+   "post": {
+    "operationId": "encerrarComKill",
+    "summary": "Encerra pelo comando kill; pede senha se o processo não for do usuário",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EncerrarComKill"
        }
       }
      }
@@ -787,7 +843,8 @@
      "prioridade",
      "comando",
      "iniciado_em",
-     "pode_alterar"
+     "pode_alterar",
+     "aceita_kill"
     ],
     "properties": {
      "pid": {
@@ -853,6 +910,9 @@
       "type": "string"
      },
      "pode_alterar": {
+      "type": "boolean"
+     },
+     "aceita_kill": {
       "type": "boolean"
      }
     }
@@ -1055,6 +1115,31 @@
      },
      "forcar": {
       "type": "boolean"
+     }
+    }
+   },
+   "EncerrarComKill": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "alvos",
+     "sinal"
+    ],
+    "properties": {
+     "alvos": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Alvo"
+      },
+      "minItems": 1,
+      "maxItems": 512
+     },
+     "sinal": {
+      "type": "string",
+      "enum": [
+       "TERM",
+       "KILL"
+      ]
      }
     }
    },

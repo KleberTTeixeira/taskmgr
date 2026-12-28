@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "Gerenciador de Tarefas — Data",
-  "version": "1.0.0"
+  "version": "1.2.0"
  },
  "security": [
   {
@@ -398,6 +398,73 @@
       "application/json": {
        "schema": {
         "$ref": "#/components/schemas/Sinal"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Concluído",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "null"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Limite ou penalidade; ver Retry-After",
+      "headers": {
+       "Retry-After": {
+        "schema": {
+         "type": "integer"
+        }
+       }
+      },
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erro"
+        }
+       }
+      }
+     },
+     "default": {
+      "description": "Falha",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Erro"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/v1/processos/kill": {
+   "post": {
+    "operationId": "executarKill",
+    "summary": "Executa o comando kill",
+    "parameters": [
+     {
+      "name": "x-usuario",
+      "in": "header",
+      "required": true,
+      "description": "UID do usuário final",
+      "schema": {
+       "type": "string",
+       "pattern": "^[0-9]+$"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Kill"
        }
       }
      }
@@ -1127,6 +1194,55 @@
        9,
        15
       ]
+     }
+    }
+   },
+   "AlvoKill": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "pid",
+     "inicio"
+    ],
+    "properties": {
+     "pid": {
+      "type": "integer",
+      "format": "int32",
+      "minimum": 2
+     },
+     "inicio": {
+      "type": "integer",
+      "format": "int64",
+      "minimum": 0
+     }
+    }
+   },
+   "Kill": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "alvos",
+     "sinal",
+     "administrador"
+    ],
+    "properties": {
+     "alvos": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/AlvoKill"
+      },
+      "minItems": 1,
+      "maxItems": 512
+     },
+     "sinal": {
+      "type": "string",
+      "enum": [
+       "TERM",
+       "KILL"
+      ]
+     },
+     "administrador": {
+      "type": "boolean"
      }
     }
    },

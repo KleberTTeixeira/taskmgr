@@ -100,6 +100,11 @@ pub fn pode_alterar(p: &ProcessoBruto, uid: u32) -> bool {
     p.pid > 1 && !do_kernel(p) && (uid == 0 || p.uid == uid)
 }
 
+/// O kill com senha alcança qualquer processo, menos o inicial e os do kernel.
+pub fn aceita_kill(p: &ProcessoBruto) -> bool {
+    p.pid > 1 && !do_kernel(p)
+}
+
 fn do_kernel(p: &ProcessoBruto) -> bool {
     p.pid == 2 || p.pai == 2
 }
@@ -147,6 +152,7 @@ pub fn montar(antes: &Amostra, a: &Amostra, nomes: &HashMap<String, String>, uid
             comando: p.comando.clone(),
             iniciado_em: iso(a.inicio_sistema + (p.inicio / hz) as i64, fuso),
             pode_alterar: pode_alterar(p, uid),
+            aceita_kill: aceita_kill(p),
         };
         let u = usuarios.entry(p.uid).or_insert_with(|| Usuario { nome: nome_usuario, atual: p.uid == uid, ..Default::default() });
         u.processos += 1;

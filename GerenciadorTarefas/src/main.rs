@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
-use telas::{Confirmar, Telas, selecionados};
+use telas::{Confirmar, Telas, kill_da_selecao, selecionados};
 
 const DURACAO_AVISO: Duration = Duration::from_secs(6);
 
@@ -188,14 +188,18 @@ impl App {
                 Aba::Processos | Aba::Detalhes => {
                     let alvo = d.painel.as_ref().zip(self.telas.selecao.as_ref()).and_then(|(p, s)| selecionados(p, s));
                     let pode = alvo.as_ref().is_some_and(|a| a.2);
+                    let kill = d.painel.as_ref().zip(self.telas.selecao.as_ref()).and_then(|(p, s)| kill_da_selecao(p, s));
                     let b = ui.add_enabled(pode, egui::Button::new("Encerrar"));
-                    let b = if alvo.is_some() && !pode { b.on_disabled_hover_text("Processo do sistema ou de outro usuário") } else { b };
-                    let livre = self.telas.confirmar.is_none() && self.comando.is_none() && !ui.ctx().wants_keyboard_input();
+                    let b = if alvo.is_some() && !pode { b.on_disabled_hover_text(if kill.is_some() { "Processo do sistema ou de outro usuário: use o kill" } else { "Processo do sistema ou de outro usuário" }) } else { b };
+                    let livre = self.telas.confirmar.is_none() && self.telas.kill.is_none() && self.comando.is_none() && !ui.ctx().wants_keyboard_input();
                     let tecla = livre && ui.input(|i| i.key_pressed(Key::Delete));
                     if b.clicked() || (tecla && pode) {
                         if let Some((nome, alvos, _)) = alvo {
                             self.ligacao.encerrar(&nome, alvos, false);
                         }
+                    }
+                    if ui.add_enabled(kill.is_some(), egui::Button::new("kill…")).clicked() {
+                        self.telas.kill = kill;
                     }
                     if ui.button("Executar tarefa…").clicked() {
                         self.comando = Some(String::new());
@@ -258,7 +262,29 @@ impl App {
 
     fn janelas(&mut self, ctx: &egui::Context) {
         let esc = ctx.input(|i| i.key_pressed(Key::Escape));
-        if let Some(c) = self.telas.confirmar.clone() {
+        if let Some(mut k) = self.telas.kill.take() {
+            let r = dialogo(ctx, "kill", |ui| {
+                ui.label(RichText::new(format!("Encerrar “{}” com kill?", k.nome)).font(tema::forte(15.5)));
+                let pids: Vec<String> = k.alvos.iter().take(8).map(|a| a.pid.to_string()).collect();
+                let mais = k.alvos.len() - pids.len();
+                let mais = if mais > 0 { format!(" e mais {mais}") } else { String::new() };
+                ui.label(RichText::new(format!("PID {}{mais}", pids.join(", "))).weak());
+                ui.radio_value(&mut k.forcar, false, "TERM (15): pede ao programa que feche");
+                ui.radio_value(&mut k.forcar, true, "KILL (9): encerra na hora, sem salvar dados");
+                if k.senha {
+                    let cor = tema::erro(ui.visuals());
+                    ui.colored_label(cor, "Não é um processo seu: o sistema pedirá a senha. Encerrar um processo do sistema pode fechar a sessão ou parar serviços.");
+                }
+                ui.add_space(10.0);
+                botoes(ui, RichText::new("Executar kill").color(Color32::WHITE), Color32::from_rgb(0xB4, 0x2F, 0x28), true)
+            });
+            match r {
+                Some(true) => self.ligacao.kill(&k.nome, k.alvos, if k.forcar { "KILL" } else { "TERM" }),
+                Some(false) => {}
+                None if esc => {}
+                None => self.telas.kill = Some(k),
+            }
+        } else if let Some(c) = self.telas.confirmar.clone() {
             let (titulo, texto, botao) = match &c {
                 Confirmar::Forcar { nome, .. } => {
                     (format!("Forçar encerramento de “{nome}”?"), "Dados não salvos nesse programa serão perdidos.", "Forçar encerramento")

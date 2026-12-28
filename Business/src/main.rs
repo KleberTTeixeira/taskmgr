@@ -28,6 +28,7 @@ impl RepositorioSistema for DataHttp {
     fn servicos(&self, u: &str) -> Result<Vec<ServicoBruto>, Falha> { self.0.ler("/v1/servicos", &[("x-usuario", u)]) }
     fn acao_servico(&self, u: &str, a: &AcaoServico) -> Result<(), Falha> { self.0.enviar("/v1/servicos/acao", &[("x-usuario", u)], a) }
     fn sinal(&self, u: &str, s: &Sinal) -> Result<(), Falha> { self.0.enviar("/v1/processos/sinal", &[("x-usuario", u)], s) }
+    fn kill(&self, u: &str, k: &Kill) -> Result<(), Falha> { self.0.enviar("/v1/processos/kill", &[("x-usuario", u)], k) }
     fn prioridade(&self, u: &str, p: &Prioridade) -> Result<(), Falha> { self.0.enviar("/v1/processos/prioridade", &[("x-usuario", u)], p) }
     fn nova_tarefa(&self, u: &str, t: &NovaTarefa) -> Result<(), Falha> { self.0.enviar("/v1/processos/novo", &[("x-usuario", u)], t) }
 }
@@ -42,13 +43,14 @@ const fn op(nome: &'static str, metodo: &'static str, caminho: &'static str, tem
     Operacao { nome, metodo, caminho, tempo_segundos }
 }
 
-static OPERACOES: [Operacao; 8] = [
+static OPERACOES: [Operacao; 9] = [
     op("lerPainel", "GET", "/v1/painel", None),
     op("listarInicializacao", "GET", "/v1/inicializacao", None),
     op("alterarInicializacao", "POST", "/v1/inicializacao", None),
     op("listarServicos", "GET", "/v1/servicos", None),
     op("acionarServico", "POST", "/v1/servicos/acao", Some(140)),
     op("encerrarProcessos", "POST", "/v1/processos/encerrar", None),
+    op("encerrarComKill", "POST", "/v1/processos/kill", Some(140)),
     op("mudarPrioridade", "POST", "/v1/processos/prioridade", None),
     op("executarTarefa", "POST", "/v1/processos/novo", None),
 ];
@@ -82,6 +84,7 @@ impl Tratador for Api {
             "listarServicos" => json(g.servicos(u)?),
             "acionarServico" => json(g.acao_servico(u, &r.corpo::<AcaoServicoPedido>()?)?),
             "encerrarProcessos" => json(g.encerrar(u, &r.corpo()?)?),
+            "encerrarComKill" => json(g.encerrar_com_kill(u, &r.corpo()?)?),
             "mudarPrioridade" => json(g.mudar_prioridade(u, &r.corpo()?)?),
             "executarTarefa" => json(g.executar(u, &r.corpo()?)?),
             _ => Err(Falha::Contrato),

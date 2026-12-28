@@ -64,6 +64,9 @@ objetos! {
     }
     AcaoServico { escopo: String, unidade: String, acao: String }
     Sinal { pid: i32, inicio: u64, sinal: i32 }
+    AlvoKill { pid: i32, inicio: u64 }
+    /// `sinal` é TERM ou KILL; `administrador` pede a senha pelo polkit.
+    Kill { alvos: Vec<AlvoKill>, sinal: String, administrador: bool }
     Prioridade { pid: i32, inicio: u64, valor: i32 }
     NovaTarefa { argumentos: Vec<String> }
 }
