@@ -3,8 +3,13 @@
 ![Versão](https://img.shields.io/badge/vers%C3%A3o-1.2.0-1f6fae)
 ![Rust](https://img.shields.io/badge/Rust-1.85%2B-b7410e)
 ![Plataforma](https://img.shields.io/badge/plataforma-Linux-333333)
+[![Licença](https://img.shields.io/badge/licen%C3%A7a-GPL--3.0-2e7d32)](LICENSE)
 
 Gerenciador de tarefas gráfico para Linux, em português, escrito em Rust. Mostra processos, desempenho, programas de inicialização, usuários e serviços do systemd em uma única janela, com suporte a Wayland e X11.
+
+<p align="center">
+  <img src="imagens/desempenho.png" alt="Aba Desempenho nos temas escuro e claro, com gráficos de uso e temperatura da CPU" width="100%">
+</p>
 
 ## Sumário
 
@@ -16,6 +21,7 @@ Gerenciador de tarefas gráfico para Linux, em português, escrito em Rust. Most
 - [Segurança](#segurança)
 - [Configuração e arquivos](#configuração-e-arquivos)
 - [Desenvolvimento](#desenvolvimento)
+- [Licença](#licença)
 
 ## Recursos
 
@@ -141,3 +147,11 @@ cargo test --locked
 Ao criar um campo ou uma operação, atualize também o contrato OpenAPI da camada. Operações novas precisam ser liberadas em `empacotamento/config/`.
 
 As três camadas recusam campos desconhecidos e devem ser sempre da mesma versão.
+
+## Licença
+
+Copyright (C) 2026 KleberTTeixeira
+
+Distribuído sob a [GNU General Public License, versão 3](LICENSE). Você pode usar, estudar, modificar e redistribuir o programa. Versões distribuídas, modificadas ou não, precisam manter a mesma licença e oferecer o código-fonte.
+
+O programa é fornecido sem nenhuma garantia.
